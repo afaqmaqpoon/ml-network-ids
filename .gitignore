@@ -4,3 +4,5 @@ data/raw/
 *.pyc
 .DS_Store
 data/processed/
+
+data/raw_2018/

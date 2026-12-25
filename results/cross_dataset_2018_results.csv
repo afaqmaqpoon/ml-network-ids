@@ -1,0 +1,5 @@
+Dataset,Model,Macro_F1,ROC_AUC,Precision,Attack_Recall,Benign_FPR,Mean_Conf_Wrong
+2018 DoS (02-16),HGB (With Port),0.454,0.9998,0.9742,0.0231,0.0002,0.7768
+2018 DoS (02-16),HGB (Without Port),0.4304,0.1719,0.4,0.0004,0.0002,0.9992
+2018 DDoS (02-21),HGB (With Port),0.3902,0.8956,0.0,0.0,0.0044,0.9984
+2018 DDoS (02-21),HGB (Without Port),0.3912,0.9738,0.0,0.0,0.0004,0.9999
