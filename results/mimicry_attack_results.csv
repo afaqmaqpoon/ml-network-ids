@@ -1,0 +1,11 @@
+Config,Blend_Pct,Attack_Recall,Evasion_Rate,DoS_Recall,DDoS_Recall,PortScan_Recall
+Top-5 SHAP Behavioral Only,0,0.9992,0.0008,0.9991,0.9997,0.9989
+Top-5 SHAP Behavioral Only,25,0.5779,0.4221,0.8134,0.6335,0.0
+Top-5 SHAP Behavioral Only,50,0.3975,0.6025,0.5553,0.4421,0.0
+Top-5 SHAP Behavioral Only,75,0.0373,0.9627,0.0588,0.0313,0.0
+Top-5 SHAP Behavioral Only,100,0.0055,0.9945,0.0118,0.0,0.0
+Top-5 SHAP + Spoofed Benign Port,0,0.9992,0.0008,0.9991,0.9997,0.9989
+Top-5 SHAP + Spoofed Benign Port,25,0.5779,0.4221,0.8134,0.6335,0.0
+Top-5 SHAP + Spoofed Benign Port,50,0.3975,0.6025,0.5553,0.4421,0.0
+Top-5 SHAP + Spoofed Benign Port,75,0.0373,0.9627,0.0588,0.0313,0.0
+Top-5 SHAP + Spoofed Benign Port,100,0.0055,0.9945,0.0118,0.0,0.0
