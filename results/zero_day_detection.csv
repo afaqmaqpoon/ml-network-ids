@@ -1,0 +1,4 @@
+Attack_Family,Flows_Tested,Detected_Count,Detection_Rate,ROC_AUC_Overall,PR_AUC_Overall,Actual_FPR
+DoS,27964,21632,0.7736,0.8064,0.9419,0.0503
+DDoS,18476,6001,0.3248,0.8064,0.9419,0.0503
+PortScan,13090,9,0.0007,0.8064,0.9419,0.0503
