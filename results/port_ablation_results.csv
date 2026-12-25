@@ -1,0 +1,9 @@
+Setting,Evaluation,Macro_F1,Attack_Recall
+With Destination Port,Same-Day Binary,0.9995,0.9992
+With Destination Port,Same-Day Multiclass,0.9994,
+With Destination Port,Unseen Fri DDoS,0.8716,0.7774
+With Destination Port,Unseen Fri PortScan,0.3784,0.0131
+Without Destination Port,Same-Day Binary,0.9989,0.999
+Without Destination Port,Same-Day Multiclass,0.9986,
+Without Destination Port,Unseen Fri DDoS,0.7866,0.6307
+Without Destination Port,Unseen Fri PortScan,0.3656,0.0013
