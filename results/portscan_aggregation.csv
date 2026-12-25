@@ -1,0 +1,5 @@
+Window_Size,Cal_Threshold,ROC_AUC,PortScan_Window_Recall,Fri_Benign_FPR,Benign_Mean_Port_Div,Scan_Mean_Port_Div,Benign_Mean_Pkt_Size,Scan_Mean_Pkt_Size
+5,0.1793,0.9994,0.9966,0.047,0.6264,0.9982,122.48,4.87
+10,0.1281,1.0,1.0,0.0484,0.4628,0.9959,122.48,4.87
+20,0.0914,1.0,1.0,0.0456,0.3448,0.9914,122.38,4.87
+50,0.0648,1.0,1.0,0.0427,0.257,0.9765,122.41,4.87
