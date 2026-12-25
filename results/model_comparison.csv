@@ -1,0 +1,9 @@
+Task,Model,Accuracy,Precision_Macro,Recall_Macro,F1_Macro,Train_Time_Sec
+binary,LogisticRegression,0.9693,0.9647,0.9728,0.9682,6.17
+binary,DecisionTree,0.9978,0.998,0.9974,0.9977,6.54
+binary,RandomForest,0.9994,0.9994,0.9994,0.9994,16.32
+binary,HistGradientBoosting,0.9995,0.9995,0.9995,0.9995,9.66
+multiclass,LogisticRegression,0.9741,0.9589,0.9858,0.9718,10.13
+multiclass,DecisionTree,0.9965,0.9952,0.9982,0.9967,4.44
+multiclass,RandomForest,0.9994,0.9993,0.9994,0.9994,15.03
+multiclass,HistGradientBoosting,0.9994,0.9993,0.9993,0.9993,9.95
