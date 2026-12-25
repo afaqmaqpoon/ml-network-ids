@@ -1,0 +1,6 @@
+Section,Name,Brier_Score,ECE,Error_Count,Mean_Conf_Correct,Mean_Conf_Wrong,Pct_Wrong_Over_90_Conf
+In-Domain Calibration,HGB (Raw),0.00039,0.00033,,,,
+In-Domain Calibration,RF (Raw),0.00058,0.00156,,,,
+In-Domain Calibration,HGB (Platt Calibrated),0.00029,0.0002,,,,
+OOD Overconfidence,Unseen Fri DDoS,,,4123.0,0.968,0.9574,86.71
+OOD Overconfidence,Unseen Fri PortScan,,,12924.0,0.9976,0.9991,99.78
