@@ -1,0 +1,13 @@
+Model,Blend_Pct,Eval_Type,Macro_F1,Attack_Recall,Benign_FPR,DoS_Recall,DDoS_Recall,PortScan_Recall
+Original,-1,Clean_Full_Test,0.9995,0.9992,0.0003,,,
+Hardened,-1,Clean_Full_Test,0.9995,0.9996,0.0004,,,
+Original,0,Mimicry_Attack,,0.9992,,0.9991,0.9997,0.9989
+Original,25,Mimicry_Attack,,0.5779,,0.8134,0.6335,0.0
+Original,50,Mimicry_Attack,,0.3975,,0.5553,0.4421,0.0
+Original,75,Mimicry_Attack,,0.0373,,0.0588,0.0313,0.0
+Original,100,Mimicry_Attack,,0.0055,,0.0118,0.0,0.0
+Hardened,0,Mimicry_Attack,,0.9996,,0.9993,0.9997,1.0
+Hardened,25,Mimicry_Attack,,0.9999,,0.9998,1.0,1.0
+Hardened,50,Mimicry_Attack,,0.9999,,0.9998,1.0,1.0
+Hardened,75,Mimicry_Attack,,0.9999,,0.9998,1.0,1.0
+Hardened,100,Mimicry_Attack,,0.9999,,0.9998,1.0,1.0
