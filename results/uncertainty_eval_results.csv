@@ -1,0 +1,10 @@
+dataset,policy,coverage,escalated_pct,total_errors,errors_escalated,error_catch_rate,selective_error_rate
+In-Domain (All),No Abstain (Baseline),1.0,0.0,8,0,0.0,0.0004
+In-Domain (All),Prob Margin (|p-0.5|<0.35),0.9988,0.0012,8,6,0.75,0.0001
+In-Domain (All),IF OOD Gate (p99 Benign),0.9913,0.0087,8,0,0.0,0.0004
+OOD: Fri DDoS,No Abstain (Baseline),1.0,0.0,6882,0,0.0,0.2311
+OOD: Fri DDoS,Prob Margin (|p-0.5|<0.35),0.9958,0.0042,6882,115,0.0167,0.2281
+OOD: Fri DDoS,IF OOD Gate (p99 Benign),0.9956,0.0044,6882,0,0.0,0.2321
+OOD: Fri PortScan,No Abstain (Baseline),1.0,0.0,13057,0,0.0,0.5351
+OOD: Fri PortScan,Prob Margin (|p-0.5|<0.35),0.9917,0.0083,13057,179,0.0137,0.5322
+OOD: Fri PortScan,IF OOD Gate (p99 Benign),0.9945,0.0055,13057,2,0.0002,0.538

@@ -1,4 +1,4 @@
-import json
+﻿import json
 import time
 from pathlib import Path
 
@@ -70,7 +70,7 @@ def main() -> None:
                     "mlp",
                     MLPClassifier(
                         hidden_layer_sizes=(64, 32),
-                        max_iter=30,
+                        max_iter=150,
                         early_stopping=True,
                         random_state=RANDOM_STATE,
                     ),
@@ -140,7 +140,7 @@ def main() -> None:
     ae = MLPRegressor(
         hidden_layer_sizes=(32, 16, 32),
         activation="relu",
-        max_iter=30,
+        max_iter=150,
         early_stopping=True,
         random_state=RANDOM_STATE,
     )
