@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AegisFlow | Flow-Based IDS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;1,700&family=JetBrains+Mono:wght@500;700&family=Bruno+Ace+SC&family=Monoton&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #04070d;
+      --panel: rgba(9, 15, 26, 0.92);
+      --panel-alt: #0c1423;
+      --border: rgba(0, 240, 255, 0.28);
+      --border-soft: rgba(148, 163, 184, 0.14);
+      --cyan: #00f0ff;
+      --cyan-dim: rgba(0, 240, 255, 0.12);
+      --text: #e6f6fa;
+      --muted: #7f9bb2;
+      --attack: #ff4466;
+      --attack-dim: rgba(255, 68, 102, 0.16);
+      --benign: #19e6a8;
+      --benign-dim: rgba(25, 230, 168, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 10% 0%, rgba(0, 240, 255, 0.14), transparent 36%),
+        radial-gradient(circle at 90% 10%, rgba(0, 162, 255, 0.09), transparent 32%),
+        linear-gradient(rgba(0, 240, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px;
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 24px 20px 44px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+      padding: 16px 22px;
+      background: linear-gradient(135deg, rgba(8, 15, 26, 0.96), rgba(4, 9, 17, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 0 32px rgba(0, 240, 255, 0.10), inset 0 0 24px rgba(0, 240, 255, 0.03);
+    }
+    .brand { display: flex; align-items: center; gap: 16px; }
+    @font-face {
+  font-family: "AegisTitle";
+  src: url("/assets/aegisflow-title.ttf") format("truetype"),
+       url("/assets/aegisflow-title.otf") format("opentype");
+  font-display: swap;
+}
+.logo-wrap {
+  width: 68px; height: 68px; border-radius: 50%; overflow: hidden;
+  border: 1.5px solid var(--border);
+  box-shadow: 0 0 22px rgba(0, 240, 255, 0.48);
+  flex-shrink: 0;
+}
+#brandLogo {
+  width: 100%; height: 100%; object-fit: cover;
+  transform: scale(1.38); display: block;
+}
+.brand-title {
+  margin: 0; font-family: "Chakra Petch", sans-serif;
+  font-style: italic; font-size: 28px; font-weight: 700; letter-spacing: 0.12em;
+}
+    .brand-title span { color: var(--cyan); text-shadow: 0 0 14px rgba(0, 240, 255, 0.75); }
+    .brand-sub { margin: 4px 0 0; font-size: 12px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 14px; border-radius: 6px;
+      font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--cyan-dim); color: var(--cyan);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--benign); box-shadow: 0 0 10px var(--benign); }
+    .grid-top { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; margin-top: 18px; }
+    @media (max-width: 860px) { .grid-top { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px; padding: 20px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+    .dropzone {
+      border: 1.5px dashed var(--border);
+      background: rgba(0, 240, 255, 0.03);
+      border-radius: 10px; padding: 22px; text-align: center; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dropzone:hover, .dropzone.drag {
+      border-color: var(--cyan); background: rgba(0, 240, 255, 0.08);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.18);
+    }
+    .dropzone strong { color: var(--cyan); }
+    .file-meta { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    button {
+      font-family: "Orbitron", "Segoe UI", sans-serif;
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 11px 18px; border-radius: 6px; cursor: pointer;
+      border: 1px solid transparent; transition: all 0.16s;
+    }
+    .btn-primary {
+      background: var(--cyan); color: #021015;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.42);
+    }
+    .btn-primary:hover { background: #5ef7ff; box-shadow: 0 0 26px rgba(0, 240, 255, 0.65); }
+    .btn-ghost {
+      background: transparent; color: var(--cyan); border-color: var(--border);
+    }
+    .btn-ghost:hover { background: var(--cyan-dim); box-shadow: 0 0 14px rgba(0, 240, 255, 0.22); }
+    .btn-subtle {
+      background: var(--panel-alt); color: var(--muted); border-color: var(--border-soft);
+    }
+    .btn-subtle:not(:disabled):hover { color: var(--cyan); border-color: var(--border); }
+    .btn-subtle:disabled { opacity: 0.45; cursor: not-allowed; }
+    .guide-title {
+      margin: 0 0 10px; font-family: "Orbitron", sans-serif;
+      font-size: 11.5px; letter-spacing: 0.1em; color: var(--cyan);
+    }
+    .guide-list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.65; color: var(--muted); }
+    .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 18px; }
+    @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border-soft);
+      border-top: 2px solid var(--border); border-radius: 10px; padding: 14px 16px;
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .kpi-value { font-family: "JetBrains Mono", monospace; font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .kpi-cyan { color: var(--cyan); text-shadow: 0 0 10px rgba(0, 240, 255, 0.35); }
+    .kpi-attack { color: var(--attack); text-shadow: 0 0 10px rgba(255, 68, 102, 0.35); }
+    .kpi-benign { color: var(--benign); }
+    .ratio-bar {
+      display: flex; height: 10px; border-radius: 999px; overflow: hidden;
+      background: #101929; border: 1px solid var(--border-soft);
+    }
+    .ratio-attack { background: linear-gradient(90deg, #e11d48, #ff4466); transition: width 0.35s; }
+    .ratio-benign { background: linear-gradient(90deg, #00d9b5, #19e6a8); transition: width 0.35s; }
+    .ratio-legend { display: flex; justify-content: space-between; margin-top: 7px; font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    .tabs { display: flex; gap: 8px; }
+    .tab {
+      font-family: "Orbitron", sans-serif; font-size: 11px;
+      padding: 7px 14px; border-radius: 6px;
+      background: var(--panel-alt); color: var(--muted); border: 1px solid var(--border-soft);
+    }
+    .tab.active-all { color: var(--cyan); border-color: var(--cyan); background: var(--cyan-dim); box-shadow: 0 0 14px rgba(0, 240, 255, 0.2); }
+    .tab.active-attack { color: var(--attack); border-color: var(--attack); background: var(--attack-dim); box-shadow: 0 0 14px rgba(255, 68, 102, 0.28); }
+    .tab.active-benign { color: var(--benign); border-color: var(--benign); background: var(--benign-dim); box-shadow: 0 0 14px rgba(25, 230, 168, 0.22); }
+    input[type="search"] {
+      background: var(--panel-alt); color: var(--text);
+      border: 1px solid var(--border-soft); border-radius: 6px;
+      padding: 8px 12px; font-size: 13px; min-width: 240px; outline: none;
+    }
+    input[type="search"]:focus { border-color: var(--cyan); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th {
+      text-align: left; padding: 10px 12px; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); border-bottom: 1px solid var(--border);
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+    tr:hover td { background: rgba(0, 240, 255, 0.03); }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700; }
+    .badge-attack { color: var(--attack); background: var(--attack-dim); border: 1px solid rgba(255, 68, 102, 0.45); }
+    .badge-benign { color: var(--benign); background: var(--benign-dim); border: 1px solid rgba(25, 230, 168, 0.4); }
+    .shap-list { display: flex; flex-direction: column; gap: 5px; min-width: 300px; }
+    .shap-row { display: grid; grid-template-columns: 170px 72px 60px; align-items: center; gap: 8px; font-size: 11.5px; }
+    .shap-name { color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .shap-track { height: 6px; border-radius: 999px; background: #142033; overflow: hidden; }
+    .shap-fill-pos { height: 100%; background: var(--attack); border-radius: 999px; }
+    .shap-fill-neg { height: 100%; background: var(--cyan); border-radius: 999px; }
+    .shap-val { text-align: right; font-family: "JetBrains Mono", monospace; font-weight: 700; }
+    .val-pos { color: var(--attack); }
+    .val-neg { color: var(--cyan); }
+    .status-msg { margin-top: 10px; font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--cyan); min-height: 18px; }
+    footer { margin-top: 24px; text-align: center; font-size: 12px; color: var(--muted); }
+    footer a { color: var(--cyan); text-decoration: none; margin: 0 8px; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+<script>
+window.AEGIS_STATIC_SAMPLE = {"total_flows": 20, "avg_confidence": 1.0, "shap_enabled": true, "summary": {"ATTACK": 15, "BENIGN": 5}, "predictions": [{"index": 0, "prediction": "BENIGN", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": -3.5379}, {"feature": "Total Length of Bwd Packets", "shap_value": -1.6207}, {"feature": "Average Packet Size", "shap_value": -1.4347}]}, {"index": 1, "prediction": "BENIGN", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": -3.5379}, {"feature": "Total Length of Bwd Packets", "shap_value": -1.6207}, {"feature": "Average Packet Size", "shap_value": -1.4347}]}, {"index": 2, "prediction": "BENIGN", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": -3.4894}, {"feature": "Total Length of Bwd Packets", "shap_value": -1.8168}, {"feature": "Init_Win_bytes_forward", "shap_value": -1.7788}]}, {"index": 3, "prediction": "BENIGN", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": -2.8979}, {"feature": "Bwd Header Length", "shap_value": -2.0578}, {"feature": "Fwd IAT Min", "shap_value": -1.8211}]}, {"index": 4, "prediction": "BENIGN", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": -3.5208}, {"feature": "Average Packet Size", "shap_value": -1.6513}, {"feature": "Init_Win_bytes_forward", "shap_value": -1.4924}]}, {"index": 5, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Average Packet Size", "shap_value": 4.5661}, {"feature": "Destination Port", "shap_value": 4.4995}, {"feature": "Total Length of Bwd Packets", "shap_value": 2.6772}]}, {"index": 6, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": 10.1594}, {"feature": "Init_Win_bytes_backward", "shap_value": 1.9524}, {"feature": "Destination Port", "shap_value": 1.7214}]}, {"index": 7, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": 10.2414}, {"feature": "Destination Port", "shap_value": 1.962}, {"feature": "Init_Win_bytes_backward", "shap_value": 1.9036}]}, {"index": 8, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Destination Port", "shap_value": 4.4914}, {"feature": "Average Packet Size", "shap_value": 4.3627}, {"feature": "Total Length of Bwd Packets", "shap_value": 2.6072}]}, {"index": 9, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Destination Port", "shap_value": 4.543}, {"feature": "Average Packet Size", "shap_value": 4.475}, {"feature": "Total Length of Bwd Packets", "shap_value": 2.6335}]}, {"index": 10, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": 9.1099}, {"feature": "Init_Win_bytes_backward", "shap_value": 2.4586}, {"feature": "Destination Port", "shap_value": 2.0513}]}, {"index": 11, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": 9.4462}, {"feature": "Init_Win_bytes_backward", "shap_value": 2.6298}, {"feature": "Destination Port", "shap_value": 2.0045}]}, {"index": 12, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": 9.4893}, {"feature": "Init_Win_bytes_backward", "shap_value": 2.5302}, {"feature": "Destination Port", "shap_value": 2.0252}]}, {"index": 13, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": 9.7176}, {"feature": "Init_Win_bytes_backward", "shap_value": 2.4239}, {"feature": "Destination Port", "shap_value": 2.0231}]}, {"index": 14, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": 9.5106}, {"feature": "Init_Win_bytes_backward", "shap_value": 2.5351}, {"feature": "Destination Port", "shap_value": 2.0204}]}, {"index": 15, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Average Packet Size", "shap_value": 5.3353}, {"feature": "Bwd Packets/s", "shap_value": 3.0573}, {"feature": "Total Length of Bwd Packets", "shap_value": 2.7241}]}, {"index": 16, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Average Packet Size", "shap_value": 5.3267}, {"feature": "Bwd Packets/s", "shap_value": 3.2629}, {"feature": "Total Length of Bwd Packets", "shap_value": 2.3741}]}, {"index": 17, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Average Packet Size", "shap_value": 5.3343}, {"feature": "Bwd Packets/s", "shap_value": 3.2632}, {"feature": "Total Length of Bwd Packets", "shap_value": 2.3745}]}, {"index": 18, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Average Packet Size", "shap_value": 5.3265}, {"feature": "Bwd Packets/s", "shap_value": 3.0601}, {"feature": "Total Length of Bwd Packets", "shap_value": 2.7336}]}, {"index": 19, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Average Packet Size", "shap_value": 4.9489}, {"feature": "Bwd Packets/s", "shap_value": 3.0512}, {"feature": "Total Length of Bwd Packets", "shap_value": 2.742}]}]};
+window.AEGIS_STATIC_LOGO = "./assets/aegisflow-logo.png";
+</script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+<div class="logo-wrap" id="logoWrap" style="display:none;"><img id="brandLogo" alt="AegisFlow Logo" /></div>
+        <div>
+          <h1 class="brand-title">AEGIS<span>FLOW</span></h1>
+          <p class="brand-sub">Flow-Based IDS &amp; TreeSHAP Triage</p>
+        </div>
+      </div>
+      <div class="status-pill"><span class="dot"></span><span id="engineStatus">INITIALIZING</span></div>
+    </header>
+
+    <div class="grid-top">
+      <div class="card">
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('csvFile').click()">
+          <input type="file" id="csvFile" accept=".csv" hidden />
+          <div>Drop a <strong>CICIDS2017 flow CSV</strong> here, or click to browse</div>
+          <div class="file-meta" id="fileMeta">68 numeric flow features required (no label column needed)</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="runScan()">Scan CSV (Local Docker)</button>
+          <button class="btn-ghost" onclick="runSample()">Run Sample Scan</button>
+          <button class="btn-subtle" id="exportBtn" onclick="exportXLSX()" disabled>Export Excel (.xlsx)</button>
+        </div>
+        <div class="status-msg" id="statusMsg"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="guide-title">SHAP Attribution Key</h3>
+        <ul class="guide-list">
+          <li><strong style="color:#ff4466;">Red (+) bars</strong> push the flow toward <strong>ATTACK</strong>.</li>
+          <li><strong style="color:#00f0ff;">Cyan (-) bars</strong> push the flow toward <strong>BENIGN</strong>.</li>
+          <li>Top 3 drivers computed live for the first 50 flows.</li>
+          <li>For private traffic, run the local <code>Dockerfile</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpiStrip" style="display:none;">
+      <div class="kpi"><div class="kpi-label">Total Flows</div><div class="kpi-value kpi-cyan" id="kTotal">0</div></div>
+      <div class="kpi"><div class="kpi-label">Threats</div><div class="kpi-value kpi-attack" id="kAttack">0</div></div>
+      <div class="kpi"><div class="kpi-label">Benign</div><div class="kpi-value kpi-benign" id="kBenign">0</div></div>
+      <div class="kpi"><div class="kpi-label">Avg Conf</div><div class="kpi-value" id="kConf">0%</div></div>
+      <div class="kpi"><div class="kpi-label">SHAP</div><div class="kpi-value kpi-cyan" id="kShap">OFF</div></div>
+    </div>
+
+    <div class="card" id="ratioCard" style="display:none; margin-top: 14px;">
+      <div class="ratio-bar">
+        <div class="ratio-attack" id="ratioAttack" style="width:0%"></div>
+        <div class="ratio-benign" id="ratioBenign" style="width:0%"></div>
+      </div>
+      <div class="ratio-legend">
+        <span id="legAttack">ATTACK: 0%</span>
+        <span id="legBenign">BENIGN: 0%</span>
+      </div>
+    </div>
+
+    <div class="card" id="resultsCard" style="display:none; margin-top: 16px;">
+      <div class="toolbar">
+        <div class="tabs">
+          <button class="tab active-all" data-filter="ALL" onclick="setFilter('ALL', this)">ALL</button>
+          <button class="tab" data-filter="ATTACK" onclick="setFilter('ATTACK', this)">ATTACK</button>
+          <button class="tab" data-filter="BENIGN" onclick="setFilter('BENIGN', this)">BENIGN</button>
+        </div>
+        <input type="search" id="searchBox" placeholder="Filter by flow # or feature..." oninput="renderTable()" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Prediction</th><th>Confidence</th><th>Top 3 TreeSHAP Drivers</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>
+      AegisFlow v3.7 &middot;
+      <a href="/docs" target="_blank">API Docs (Swagger)</a> &middot;
+      <a href="/health" target="_blank">Health JSON</a>
+    </footer>
+  </div>
+
+  <script>
+    let LAST_DATA = null;
+    let FILTER = 'ALL';
+
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('csvFile');
+    const fileMeta = document.getElementById('fileMeta');
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length) fileMeta.textContent = `Selected: ${fileInput.files[0].name}`;
+    });
+    ['dragenter', 'dragover'].forEach(ev => dropzone.addEventListener(ev, e => {
+      e.preventDefault(); dropzone.classList.add('drag');
+    }));
+    ['dragleave', 'drop'].forEach(ev => dropzone.addEventListener(ev, e => {
+      e.preventDefault(); dropzone.classList.remove('drag');
+    }));
+    dropzone.addEventListener('drop', e => {
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        fileMeta.textContent = `Selected: ${fileInput.files[0].name}`;
+      }
+    });
+
+    async function loadHealth() {
+      try {
+        const h = await (await fetch('/health')).json();
+        document.getElementById('engineStatus').textContent =
+          h.model_loaded ? `ONLINE // ${h.feature_count} FEAT` : 'MODEL MISSING';
+        if (h.logo_url) {
+          const img = document.getElementById('brandLogo');
+          img.src = h.logo_url;
+        document.getElementById('logoWrap').style.display = 'block';
+        }
+      } catch {}
+    }
+    loadHealth();
+
+    async function runScan() {
+      if (!fileInput.files.length) {
+        document.getElementById('statusMsg').textContent = 'Select a CSV file first, or click Run Sample Scan.';
+        return;
+      }
+      document.getElementById('statusMsg').textContent = 'Custom CSV upload requires local Docker/FastAPI. Showing pre-scored sample scan.'; displayResults(window.AEGIS_STATIC_SAMPLE, 'data/sample_flows.csv (static demo)'); return;
+      const fd = new FormData();
+      fd.append('file', fileInput.files[0]);
+      const res = await fetch('/predict-csv', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById('statusMsg').textContent = data.detail || 'Error scoring CSV.';
+        return;
+      }
+      displayResults(data, fileInput.files[0].name);
+    }
+
+    async function runSample() {
+      document.getElementById('statusMsg').textContent = 'Running built-in sample_flows.csv scan...';
+      const data = window.AEGIS_STATIC_SAMPLE; const res = { ok: true };
+      if (!res.ok) {
+        document.getElementById('statusMsg').textContent = data.detail || 'Sample file unavailable.';
+        return;
+      }
+      fileMeta.textContent = 'Active dataset: data/sample_flows.csv';
+      displayResults(data, 'data/sample_flows.csv');
+    }
+
+    function displayResults(data, sourceLabel) {
+      LAST_DATA = data;
+      const total = data.total_flows || 1;
+      const att = data.summary.ATTACK || 0;
+      const ben = data.summary.BENIGN || 0;
+      const attPct = (att / total * 100).toFixed(1);
+      const benPct = (ben / total * 100).toFixed(1);
+
+      document.getElementById('kTotal').textContent = data.total_flows;
+      document.getElementById('kAttack').textContent = att;
+      document.getElementById('kBenign').textContent = ben;
+      document.getElementById('kConf').textContent = `${(data.avg_confidence * 100).toFixed(2)}%`;
+      document.getElementById('kShap').textContent = data.shap_enabled ? 'ON' : 'OFF';
+
+      document.getElementById('ratioAttack').style.width = `${attPct}%`;
+      document.getElementById('ratioBenign').style.width = `${benPct}%`;
+      document.getElementById('legAttack').textContent = `ATTACK: ${att} (${attPct}%)`;
+      document.getElementById('legBenign').textContent = `BENIGN: ${ben} (${benPct}%)`;
+
+      document.getElementById('kpiStrip').style.display = 'grid';
+      document.getElementById('ratioCard').style.display = 'block';
+      document.getElementById('resultsCard').style.display = 'block';
+      document.getElementById('exportBtn').disabled = false;
+      document.getElementById('statusMsg').textContent = `Scan complete: ${sourceLabel} (${data.total_flows} flows)`;
+      renderTable();
+    }
+
+    function setFilter(f, btn) {
+      FILTER = f;
+      document.querySelectorAll('.tab').forEach(t => {
+        t.classList.remove('active-all', 'active-attack', 'active-benign');
+      });
+      if (f === 'ATTACK') btn.classList.add('active-attack');
+      else if (f === 'BENIGN') btn.classList.add('active-benign');
+      else btn.classList.add('active-all');
+      renderTable();
+    }
+
+    function renderTable() {
+      if (!LAST_DATA) return;
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+      const rows = LAST_DATA.predictions.filter(r => {
+        if (FILTER !== 'ALL' && r.prediction !== FILTER) return false;
+        if (!q) return true;
+        const featText = (r.top_reasons || []).map(x => x.feature.toLowerCase()).join(' ');
+        return String(r.index).includes(q) || r.prediction.toLowerCase().includes(q) || featText.includes(q);
+      }).slice(0, 50);
+
+      document.getElementById('tbody').innerHTML = rows.map(r => {
+        const badgeCls = r.prediction === 'ATTACK' ? 'badge badge-attack' : 'badge badge-benign';
+        const maxAbs = Math.max(...(r.top_reasons || []).map(x => Math.abs(x.shap_value)), 1e-6);
+        const shapHtml = (r.top_reasons || []).length
+          ? `<div class="shap-list">` + r.top_reasons.map(x => {
+              const w = Math.min(100, Math.round(Math.abs(x.shap_value) / maxAbs * 100));
+              const isPos = x.shap_value >= 0;
+              return `<div class="shap-row">
+                <span class="shap-name" title="${x.feature}">${x.feature}</span>
+                <div class="shap-track"><div class="${isPos ? 'shap-fill-pos' : 'shap-fill-neg'}" style="width:${w}%"></div></div>
+                <span class="shap-val ${isPos ? 'val-pos' : 'val-neg'}">${isPos ? '+' : ''}${x.shap_value.toFixed(2)}</span>
+              </div>`;
+            }).join('') + `</div>`
+          : `<span style="color:#64748b;font-size:12px;">Not computed (row &ge; 50)</span>`;
+        return `<tr>
+          <td>${r.index}</td>
+          <td><span class="${badgeCls}">${r.prediction}</span></td>
+          <td style="font-family:'JetBrains Mono',monospace;">${(r.confidence * 100).toFixed(2)}%</td>
+          <td>${shapHtml}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function exportXLSX() { document.getElementById('statusMsg').textContent = 'Styled Excel export requires local Docker/FastAPI.'; return; 
+      if (!LAST_DATA) return;
+      document.getElementById('statusMsg').textContent = 'Generating styled Excel report...';
+      const res = await fetch('/export-xlsx', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(LAST_DATA),
+      });
+      if (!res.ok) {
+        document.getElementById('statusMsg').textContent = 'Failed to export Excel file.';
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'aegisflow_results.xlsx';
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById('statusMsg').textContent = 'Downloaded aegisflow_results.xlsx';
+    }
+  </script>
+</body>
+</html>
