@@ -1,0 +1,11 @@
+mode,batch_size,mean_ms,p50_ms,p95_ms,p99_ms,flows_per_sec
+"HGB (v1.0)
+1-flow",1,8.508,8.225,12.082,13.531,117.5
+"HGB (v1.0)
+100-flow batch",100,8.1,7.727,10.833,11.552,12344.9
+"Subspace HGB (v3.8)
+1-flow",1,6.009,5.773,8.204,8.716,166.4
+"Subspace HGB (v3.8)
+100-flow batch",100,6.276,5.308,10.17,18.442,15933.1
+"FastAPI /predict
+(+TreeSHAP)",1,31.24,29.497,36.147,69.777,32.0
