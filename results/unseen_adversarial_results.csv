@@ -1,0 +1,11 @@
+scenario,orig_recall,hard_recall,delta
+Clean (Unmodified),0.9992,0.9996,0.0003
+Seen: Top-5 Median (a=1.00),0.0056,0.9998,0.9942
+Unseen: Ranks 6-10 (a=0.50),0.7862,0.8713,0.0852
+Unseen: Ranks 6-10 (a=1.00),0.7752,0.7914,0.0163
+Unseen: Top-5 p25 (a=0.75),0.424,0.9998,0.5758
+Unseen: Top-5 p25 (a=1.00),0.7047,0.9998,0.2951
+Unseen: Jitter 2x-4x,0.9937,0.9965,0.0028
+Unseen: Top-10 Median (a=0.50),0.3486,0.9962,0.6476
+Unseen: Top-10 Median (a=0.85),0.0043,0.9953,0.991
+Unseen: Top-10 Median (a=1.00),0.0004,0.9977,0.9973
