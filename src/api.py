@@ -12,11 +12,12 @@ from pydantic import BaseModel
 
 ROOT = Path(__file__).resolve().parent.parent
 MODELS_DIR = ROOT / "models"
+MAX_SHAP_ROWS = 50
 
 app = FastAPI(
     title="ML-Based Network IDS API",
     description="Binary intrusion detection with confidence scores and TreeSHAP explanations.",
-    version="3.2",
+    version="3.5",
 )
 
 MODEL = None
@@ -43,6 +44,31 @@ def load_resources() -> None:
             EXPLAINER = None
 
 
+def extract_top_reasons(X: pd.DataFrame, max_rows: int = MAX_SHAP_ROWS) -> list[list[dict[str, Any]]]:
+    if EXPLAINER is None or len(X) == 0:
+        return [[] for _ in range(len(X))]
+
+    n_explain = min(len(X), max_rows)
+    shap_values = EXPLAINER(X.iloc[:n_explain]).values
+    reasons_per_row: list[list[dict[str, Any]]] = []
+
+    for row_sv in shap_values:
+        top_idx = np.argsort(np.abs(row_sv))[::-1][:3]
+        reasons_per_row.append(
+            [
+                {
+                    "feature": FEATURE_COLS[int(i)],
+                    "shap_value": round(float(row_sv[int(i)]), 4),
+                }
+                for i in top_idx
+            ]
+        )
+
+    if len(X) > n_explain:
+        reasons_per_row.extend([[] for _ in range(len(X) - n_explain)])
+    return reasons_per_row
+
+
 load_resources()
 
 
@@ -58,25 +84,28 @@ def dashboard() -> str:
   <meta charset="UTF-8" />
   <title>ML Network IDS Dashboard</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 40px auto; padding: 0 16px; background: #f8f9fa; color: #212529; }
+    body { font-family: system-ui, sans-serif; max-width: 1120px; margin: 40px auto; padding: 0 16px; background: #f8f9fa; color: #212529; }
     .card { background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
     button { background: #1c7ed6; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-weight: 600; }
     button:hover { background: #1971c2; }
-    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid #dee2e6; text-align: left; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #dee2e6; text-align: left; vertical-align: top; }
     .attack { color: #c92a2a; font-weight: 700; }
     .benign { color: #2b8a3e; font-weight: 700; }
+    .reason { display: inline-block; padding: 2px 8px; margin: 2px 4px 2px 0; border-radius: 12px; font-size: 12px; background: #f1f3f5; }
+    .reason-pos { background: #ffe3e3; color: #a51111; }
+    .reason-neg { background: #d3f9d8; color: #1b6b2b; }
   </style>
 </head>
 <body>
   <div class="card">
     <h2>ML-Based Network IDS</h2>
-    <p>Upload a network flow CSV (matching the 68 CICIDS2017 features) to score flows.</p>
+    <p>Upload a network flow CSV (matching the 68 CICIDS2017 features) to score flows with live TreeSHAP reason codes.</p>
     <input type="file" id="csvFile" accept=".csv" />
     <button onclick="runScan()">Scan Flows</button>
     <div id="summary" style="margin-top: 16px; font-weight: 600;"></div>
     <table id="resultsTable" style="display:none;">
-      <thead><tr><th>#</th><th>Prediction</th><th>Confidence</th></tr></thead>
+      <thead><tr><th>#</th><th>Prediction</th><th>Confidence</th><th>Top 3 SHAP Drivers</th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
@@ -89,13 +118,19 @@ def dashboard() -> str:
       const res = await fetch('/predict-csv', { method: 'POST', body: formData });
       const data = await res.json();
       if (!res.ok) { alert(data.detail || 'Error scoring CSV'); return; }
+      const shapNote = data.shap_enabled ? 'SHAP: ON' : 'SHAP: OFF';
       document.getElementById('summary').textContent =
-        `Scored ${data.total_flows} flows | ATTACK: ${data.summary.ATTACK || 0} | BENIGN: ${data.summary.BENIGN || 0}`;
+        `Scored ${data.total_flows} flows | ATTACK: ${data.summary.ATTACK || 0} | BENIGN: ${data.summary.BENIGN || 0} | ${shapNote}`;
       const tbody = document.querySelector('#resultsTable tbody');
       tbody.innerHTML = '';
       data.predictions.slice(0, 50).forEach((row, idx) => {
         const cls = row.prediction === 'ATTACK' ? 'attack' : 'benign';
-        tbody.innerHTML += `<tr><td>${idx}</td><td class="${cls}">${row.prediction}</td><td>${(row.confidence * 100).toFixed(2)}%</td></tr>`;
+        const chips = (row.top_reasons || []).map(r => {
+          const sign = r.shap_value >= 0 ? '+' : '';
+          const rCls = r.shap_value >= 0 ? 'reason reason-pos' : 'reason reason-neg';
+          return `<span class="${rCls}">${r.feature} (${sign}${r.shap_value.toFixed(2)})</span>`;
+        }).join('');
+        tbody.innerHTML += `<tr><td>${idx}</td><td class="${cls}">${row.prediction}</td><td>${(row.confidence * 100).toFixed(2)}%</td><td>${chips || '-'}</td></tr>`;
       });
       document.getElementById('resultsTable').style.display = 'table';
     }
@@ -126,18 +161,7 @@ def predict_single(req: FlowRequest) -> dict[str, Any]:
     proba = MODEL.predict_proba(X)[0]
     label = "ATTACK" if pred == 1 else "BENIGN"
     confidence = float(proba.max())
-
-    top_reasons = []
-    if EXPLAINER is not None:
-        sv = EXPLAINER(X).values[0]
-        top_idx = np.argsort(np.abs(sv))[::-1][:3]
-        for i in top_idx:
-            top_reasons.append(
-                {
-                    "feature": FEATURE_COLS[int(i)],
-                    "shap_value": round(float(sv[int(i)]), 4),
-                }
-            )
+    top_reasons = extract_top_reasons(X, max_rows=1)[0]
 
     return {
         "prediction": label,
@@ -164,6 +188,7 @@ async def predict_csv(file: UploadFile = File(...)) -> dict[str, Any]:
     X = df[FEATURE_COLS].replace([np.inf, -np.inf], np.nan).fillna(0.0)
     preds = MODEL.predict(X)
     probs = MODEL.predict_proba(X).max(axis=1)
+    reasons_list = extract_top_reasons(X, max_rows=MAX_SHAP_ROWS)
 
     labels = ["ATTACK" if int(p) == 1 else "BENIGN" for p in preds]
     summary = {
@@ -171,11 +196,16 @@ async def predict_csv(file: UploadFile = File(...)) -> dict[str, Any]:
         "BENIGN": int(sum(1 for l in labels if l == "BENIGN")),
     }
     predictions = [
-        {"prediction": l, "confidence": round(float(c), 4)}
-        for l, c in zip(labels, probs)
+        {
+            "prediction": l,
+            "confidence": round(float(c), 4),
+            "top_reasons": r,
+        }
+        for l, c, r in zip(labels, probs, reasons_list)
     ]
     return {
         "total_flows": len(predictions),
+        "shap_enabled": EXPLAINER is not None,
         "summary": summary,
         "predictions": predictions,
     }
