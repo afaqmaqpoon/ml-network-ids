@@ -1,0 +1,13 @@
+dataset,model,method,roc_auc,macro_f1,recall,precision,actual_fpr
+02-14-2018 (BruteForce),HGB v1.0,Default 0.50,0.7995,0.45,0.0019,0.0056,0.054
+02-14-2018 (BruteForce),HGB v1.0,Strict > q99,0.7995,0.4622,0.0,0.0,0.0002
+02-14-2018 (BruteForce),HGB v1.0,Conformal,0.7995,0.4599,0.0,0.0,0.0095
+02-14-2018 (BruteForce),Subspace v3.8,Default 0.50,0.5752,0.4589,0.0002,0.0019,0.0143
+02-14-2018 (BruteForce),Subspace v3.8,Strict > q99,0.5752,0.4607,0.0002,0.0039,0.007
+02-14-2018 (BruteForce),Subspace v3.8,Conformal,0.5752,0.4601,0.0002,0.0029,0.0096
+03-02-2018 (Botnet),HGB v1.0,Default 0.50,0.8711,0.4415,0.0,0.0,0.0405
+03-02-2018 (Botnet),HGB v1.0,Strict > q99,0.8711,0.4493,0.0,0.0,0.0095
+03-02-2018 (Botnet),HGB v1.0,Conformal,0.8711,0.4492,0.0,0.0,0.01
+03-02-2018 (Botnet),Subspace v3.8,Default 0.50,0.8926,0.4487,0.0,0.0,0.0119
+03-02-2018 (Botnet),Subspace v3.8,Strict > q99,0.8926,0.4501,0.0,0.0,0.0064
+03-02-2018 (Botnet),Subspace v3.8,Conformal,0.8926,0.4491,0.0,0.0,0.0103
