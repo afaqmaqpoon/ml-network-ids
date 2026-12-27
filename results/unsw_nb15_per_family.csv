@@ -1,0 +1,10 @@
+attack_cat,count,hgb_recall
+Analysis,2000,0.736
+Backdoor,1746,0.9742
+DoS,12264,0.9657
+Exploits,33393,0.9528
+Fuzzers,18184,0.2154
+Generic,40000,0.9984
+Reconnaissance,10491,0.971
+Shellcode,1133,0.8226
+Worms,130,0.9615
