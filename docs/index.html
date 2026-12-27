@@ -180,6 +180,14 @@
     footer { margin-top: 24px; text-align: center; font-size: 12px; color: var(--muted); }
     footer a { color: var(--cyan); text-decoration: none; margin: 0 8px; }
     footer a:hover { text-decoration: underline; }
+  
+    .bg-watermark {
+      position: fixed; top: 52%; left: 50%; transform: translate(-50%, -50%);
+      width: min(620px, 82vw); opacity: 0.11; mix-blend-mode: screen;
+      pointer-events: none; z-index: 0;
+      filter: drop-shadow(0 0 28px rgba(0, 240, 255, 0.35));
+    }
+    .wrap { position: relative; z-index: 1; }
   </style>
 <script>
 window.AEGIS_STATIC_SAMPLE = {"total_flows": 20, "avg_confidence": 1.0, "shap_enabled": true, "summary": {"ATTACK": 15, "BENIGN": 5}, "predictions": [{"index": 0, "prediction": "BENIGN", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": -3.5379}, {"feature": "Total Length of Bwd Packets", "shap_value": -1.6207}, {"feature": "Average Packet Size", "shap_value": -1.4347}]}, {"index": 1, "prediction": "BENIGN", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": -3.5379}, {"feature": "Total Length of Bwd Packets", "shap_value": -1.6207}, {"feature": "Average Packet Size", "shap_value": -1.4347}]}, {"index": 2, "prediction": "BENIGN", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": -3.4894}, {"feature": "Total Length of Bwd Packets", "shap_value": -1.8168}, {"feature": "Init_Win_bytes_forward", "shap_value": -1.7788}]}, {"index": 3, "prediction": "BENIGN", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": -2.8979}, {"feature": "Bwd Header Length", "shap_value": -2.0578}, {"feature": "Fwd IAT Min", "shap_value": -1.8211}]}, {"index": 4, "prediction": "BENIGN", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": -3.5208}, {"feature": "Average Packet Size", "shap_value": -1.6513}, {"feature": "Init_Win_bytes_forward", "shap_value": -1.4924}]}, {"index": 5, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Average Packet Size", "shap_value": 4.5661}, {"feature": "Destination Port", "shap_value": 4.4995}, {"feature": "Total Length of Bwd Packets", "shap_value": 2.6772}]}, {"index": 6, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": 10.1594}, {"feature": "Init_Win_bytes_backward", "shap_value": 1.9524}, {"feature": "Destination Port", "shap_value": 1.7214}]}, {"index": 7, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": 10.2414}, {"feature": "Destination Port", "shap_value": 1.962}, {"feature": "Init_Win_bytes_backward", "shap_value": 1.9036}]}, {"index": 8, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Destination Port", "shap_value": 4.4914}, {"feature": "Average Packet Size", "shap_value": 4.3627}, {"feature": "Total Length of Bwd Packets", "shap_value": 2.6072}]}, {"index": 9, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Destination Port", "shap_value": 4.543}, {"feature": "Average Packet Size", "shap_value": 4.475}, {"feature": "Total Length of Bwd Packets", "shap_value": 2.6335}]}, {"index": 10, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": 9.1099}, {"feature": "Init_Win_bytes_backward", "shap_value": 2.4586}, {"feature": "Destination Port", "shap_value": 2.0513}]}, {"index": 11, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": 9.4462}, {"feature": "Init_Win_bytes_backward", "shap_value": 2.6298}, {"feature": "Destination Port", "shap_value": 2.0045}]}, {"index": 12, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": 9.4893}, {"feature": "Init_Win_bytes_backward", "shap_value": 2.5302}, {"feature": "Destination Port", "shap_value": 2.0252}]}, {"index": 13, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": 9.7176}, {"feature": "Init_Win_bytes_backward", "shap_value": 2.4239}, {"feature": "Destination Port", "shap_value": 2.0231}]}, {"index": 14, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Bwd Packet Length Std", "shap_value": 9.5106}, {"feature": "Init_Win_bytes_backward", "shap_value": 2.5351}, {"feature": "Destination Port", "shap_value": 2.0204}]}, {"index": 15, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Average Packet Size", "shap_value": 5.3353}, {"feature": "Bwd Packets/s", "shap_value": 3.0573}, {"feature": "Total Length of Bwd Packets", "shap_value": 2.7241}]}, {"index": 16, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Average Packet Size", "shap_value": 5.3267}, {"feature": "Bwd Packets/s", "shap_value": 3.2629}, {"feature": "Total Length of Bwd Packets", "shap_value": 2.3741}]}, {"index": 17, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Average Packet Size", "shap_value": 5.3343}, {"feature": "Bwd Packets/s", "shap_value": 3.2632}, {"feature": "Total Length of Bwd Packets", "shap_value": 2.3745}]}, {"index": 18, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Average Packet Size", "shap_value": 5.3265}, {"feature": "Bwd Packets/s", "shap_value": 3.0601}, {"feature": "Total Length of Bwd Packets", "shap_value": 2.7336}]}, {"index": 19, "prediction": "ATTACK", "confidence": 1.0, "top_reasons": [{"feature": "Average Packet Size", "shap_value": 4.9489}, {"feature": "Bwd Packets/s", "shap_value": 3.0512}, {"feature": "Total Length of Bwd Packets", "shap_value": 2.742}]}]};
@@ -187,10 +195,11 @@ window.AEGIS_STATIC_LOGO = "./assets/aegisflow-logo.png";
 </script>
 </head>
 <body>
+  <img src="./assets/aegisflow-logo.png" class="bg-watermark" alt="" />
   <div class="wrap">
     <header>
       <div class="brand">
-<div class="logo-wrap" id="logoWrap" style="display:none;"><img id="brandLogo" alt="AegisFlow Logo" /></div>
+<div class="logo-wrap" id="logoWrap" style="display:block;"><img id="brandLogo" src="./assets/aegisflow-logo.png" alt="AegisFlow Logo" /></div>
         <div>
           <h1 class="brand-title">AEGIS<span>FLOW</span></h1>
           <p class="brand-sub">Flow-Based IDS &amp; TreeSHAP Triage</p>
@@ -426,6 +435,16 @@ window.AEGIS_STATIC_LOGO = "./assets/aegisflow-logo.png";
       URL.revokeObjectURL(url);
       document.getElementById('statusMsg').textContent = 'Downloaded aegisflow_results.xlsx';
     }
+  </script>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const s = document.getElementById('engineStatus');
+      if (s) s.textContent = 'LIVE DEMO // 68 FEAT';
+      if (window.AEGIS_STATIC_SAMPLE && typeof displayResults === 'function') {
+        displayResults(window.AEGIS_STATIC_SAMPLE, 'data/sample_flows.csv (pre-scored static demo)');
+      }
+    });
   </script>
 </body>
 </html>
