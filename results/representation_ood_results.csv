@@ -1,16 +1,16 @@
 dataset,detector,coverage,escalated_pct,error_catch_rate,selective_error_rate,ood_auroc
 In-Domain (All),Prob Margin (|p-0.5|),0.9988,0.0012,0.75,0.0001,
 In-Domain (All),IsolationForest,0.9913,0.0087,0.0,0.0004,
-In-Domain (All),Autoencoder MSE,0.9881,0.0119,0.0,0.0004,
+In-Domain (All),Autoencoder MSE,0.9882,0.0118,0.0,0.0004,
 In-Domain (All),Mahalanobis (PCA-20),0.9909,0.0091,0.0,0.0004,
 In-Domain (All),MLP Logit Uncertainty,0.9875,0.0125,0.875,0.0001,
 OOD: Fri DDoS,Prob Margin (|p-0.5|),0.9958,0.0042,0.0167,0.2281,0.962
 OOD: Fri DDoS,IsolationForest,0.9956,0.0044,0.0,0.2321,0.7954
-OOD: Fri DDoS,Autoencoder MSE,0.9963,0.0037,0.0013,0.2316,0.7958
+OOD: Fri DDoS,Autoencoder MSE,0.9962,0.0038,0.0015,0.2316,0.8009
 OOD: Fri DDoS,Mahalanobis (PCA-20),0.985,0.015,0.0,0.2346,0.5884
 OOD: Fri DDoS,MLP Logit Uncertainty,0.8214,0.1786,0.7472,0.0711,0.8252
 OOD: Fri PortScan,Prob Margin (|p-0.5|),0.9917,0.0083,0.0137,0.5322,0.9351
 OOD: Fri PortScan,IsolationForest,0.9945,0.0055,0.0002,0.538,0.5795
-OOD: Fri PortScan,Autoencoder MSE,0.9959,0.0041,0.0,0.5373,0.7436
+OOD: Fri PortScan,Autoencoder MSE,0.9959,0.0041,0.0,0.5373,0.7364
 OOD: Fri PortScan,Mahalanobis (PCA-20),0.9948,0.0052,0.0005,0.5377,0.5757
 OOD: Fri PortScan,MLP Logit Uncertainty,0.9754,0.0246,0.0393,0.5271,0.4165

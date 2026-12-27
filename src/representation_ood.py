@@ -121,7 +121,7 @@ def main():
     iso = IsolationForest(n_estimators=150, max_samples=2048, contamination="auto", random_state=RANDOM_STATE, n_jobs=-1)
     iso.fit(X_tr)
 
-    ae = MLPRegressor(hidden_layer_sizes=(32, 16, 32), max_iter=80, early_stopping=True, random_state=RANDOM_STATE)
+    ae = MLPRegressor(hidden_layer_sizes=(32, 16, 32), max_iter=250, early_stopping=True, random_state=RANDOM_STATE)
     ae.fit(X_tr_s, X_tr_s)
 
     pca = PCA(n_components=20, random_state=RANDOM_STATE)
@@ -134,7 +134,7 @@ def main():
         Z = pca.transform(X_scaled) - mu
         return np.einsum("ij,jk,ik->i", Z, inv_cov, Z)
 
-    mlp = MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=80, early_stopping=True, random_state=RANDOM_STATE)
+    mlp = MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=250, early_stopping=True, random_state=RANDOM_STATE)
     mlp.fit(X_tr_s, y_tr)
 
     def mlp_uncert(X_scaled: np.ndarray) -> np.ndarray:
